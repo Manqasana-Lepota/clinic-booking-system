@@ -11,43 +11,40 @@
 </head>
 
 <body class="home-page">
-
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        {% for category, message in messages %}
-            <div style="color:red;">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-{% endwith %}
 <div class="overlay">
-    <div class="container">
+    <div class="container auth">
 
         <h1>Login</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
         <form method="POST" action="{{ url_for('auth.login') }}">
 
             <div class="form-group">
-                <input type="email" name="email" placeholder="Enter Email" required>
+                <input type="email" name="email" placeholder="Enter Email"
+                       aria-label="Email" autocomplete="email" required>
             </div>
 
             <div class="form-group">
-                <input type="password" name="password" placeholder="Enter Password" required>
+                <input type="password" name="password" placeholder="Enter Password"
+                       aria-label="Password" autocomplete="current-password" required>
             </div>
 
             <button type="submit" class="btn login">
-                <i class="fa-solid fa-user"></i> Login
+                <i class="fa-solid fa-right-to-bracket"></i> Login
             </button>
 
         </form>
 
         <p>Don't have an account?
-            <a href="/register">Register</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
         </p>
 
     </div>
 </div>
-
 </body>
 </html>
