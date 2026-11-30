@@ -20,10 +20,12 @@ def dashboard():
     # ---------------------------------
     # Total Doctors
     # ---------------------------------
+
     cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM users
-        WHERE role='doctor'
+    SELECT COUNT(*) AS total
+    FROM users u
+    JOIN roles r ON r.id = u.role_id
+    WHERE r.name = 'doctor'
     """)
     doctors = cursor.fetchone()['total']
 
@@ -31,9 +33,10 @@ def dashboard():
     # Total Patients
     # ---------------------------------
     cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM users
-        WHERE role='patient'
+    SELECT COUNT(*) AS total
+    FROM users u
+    JOIN roles r ON r.id = u.role_id
+    WHERE r.name = 'patient'
     """)
     patients = cursor.fetchone()['total']
 
@@ -47,12 +50,13 @@ def dashboard():
     appointments = cursor.fetchone()['total']
 
     # ---------------------------------
-    # Today's Appointments
+    # Today's Appointment Count
     # ---------------------------------
+
     cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM appointments
-        WHERE appointment_date = CURDATE()
+    SELECT COUNT(*) AS total
+    FROM appointments
+    WHERE appointment_date = CURDATE()
     """)
     today = cursor.fetchone()['total']
 
@@ -60,9 +64,9 @@ def dashboard():
     # Pending Appointments
     # ---------------------------------
     cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM appointments
-        WHERE status='Pending'
+    SELECT COUNT(*) AS total
+    FROM appointments
+    WHERE status = 'pending'
     """)
     pending = cursor.fetchone()['total']
 
@@ -70,9 +74,9 @@ def dashboard():
     # Approved Appointments
     # ---------------------------------
     cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM appointments
-        WHERE status='Approved'
+    SELECT COUNT(*) AS total
+    FROM appointments
+    WHERE status = 'approved'
     """)
     approved = cursor.fetchone()['total']
 
@@ -80,79 +84,61 @@ def dashboard():
     # Completed Appointments
     # ---------------------------------
     cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM appointments
-        WHERE status='Completed'
+    SELECT COUNT(*) AS total
+    FROM appointments
+    WHERE status = 'completed'
     """)
     completed = cursor.fetchone()['total']
 
     # ---------------------------------
-    # Cancelled Appointments
+    # Rejected Appointments
     # ---------------------------------
     cursor.execute("""
-        SELECT COUNT(*) AS total
-        FROM appointments
-        WHERE status='Cancelled'
+    SELECT COUNT(*) AS total
+    FROM appointments
+    WHERE status = 'rejected'
     """)
-    cancelled = cursor.fetchone()['total']
+    rejected = cursor.fetchone()['total']
 
 
     # ---------------------------------
-# Today's Schedule
-# ---------------------------------
+    # Today Schedule Appointments
+    # ---------------------------------
+
     cursor.execute("""
     SELECT
-        u_patient.name AS patient_name,
-        ds.start_time,
-        ds.end_time
-
+        u.full_name AS patient_name,
+        u_doctor.full_name AS doctor_name,
+        a.appointment_time,
+        a.status
     FROM appointments a
-
-    JOIN patients p
-        ON a.patient_id = p.id
-
-    JOIN users u_patient
-        ON p.user_id = u_patient.id
-
-    JOIN doctor_schedule ds
-        ON a.schedule_id = ds.schedule_id
-
+    JOIN patients p ON a.patient_id = p.id
+    JOIN users u ON p.user_id = u.id
+    JOIN doctors d ON a.doctor_id = d.id
+    JOIN users u_doctor ON d.user_id = u_doctor.id
     WHERE a.appointment_date = CURDATE()
-
-    ORDER BY ds.start_time
-""")
-
+    ORDER BY a.appointment_time
+    """)
     today_schedule = cursor.fetchall()
 
     # ---------------------------------
-# Recent Appointments
-# ---------------------------------
+    # Recent Appointments
+    # ---------------------------------
     cursor.execute("""
     SELECT
-        u_patient.name AS patient_name,
-        u_doctor.name AS doctor_name,
+        u_patient.full_name AS patient_name,
+        u_doctor.full_name AS doctor_name,
         a.appointment_date,
+        a.appointment_time,
         a.status
-
     FROM appointments a
-
-    JOIN patients p
-        ON a.patient_id = p.id
-
-    JOIN users u_patient
-        ON p.user_id = u_patient.id
-
-    JOIN doctors d
-        ON a.doctor_id = d.id
-
-    JOIN users u_doctor
-        ON d.user_id = u_doctor.id
-
+    JOIN patients p ON a.patient_id = p.id
+    JOIN users u_patient ON p.user_id = u_patient.id
+    JOIN doctors d ON a.doctor_id = d.id
+    JOIN users u_doctor ON d.user_id = u_doctor.id
     ORDER BY a.created_at DESC
-
     LIMIT 5
-""")
-
+    """)
     recent_appointments = cursor.fetchall()
 
     cursor.close()
@@ -165,7 +151,7 @@ def dashboard():
     pending=pending,
     approved=approved,
     completed=completed,
-    cancelled=cancelled,
+    rejected=rejected,
     today_schedule=today_schedule,
     recent_appointments=recent_appointments
 ) 
